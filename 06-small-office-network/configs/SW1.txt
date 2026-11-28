@@ -1,0 +1,73 @@
+! ==========================================
+! SW1: Access switch (PC1, PC2) and uplink to R1
+! Lab 06: Small Office Network
+! Passwords are removed (<removed>).
+! The RSA key is not shown in the config. It was made with:
+!   crypto key generate rsa   (1024 bits)
+! ==========================================
+!
+hostname SW1
+!
+no ip domain-lookup
+ip domain-name lab.local
+!
+service password-encryption
+enable secret <removed>
+banner motd #Authorized access only#
+!
+username admin secret <removed>
+!
+! ---------- VLANs ----------
+vlan 15
+ name Staff
+vlan 25
+ name Sales
+vlan 35
+ name Guests
+!
+! ---------- Access ports ----------
+interface FastEthernet0/1
+ description PC1 (Staff)
+ switchport mode access
+ switchport access vlan 15
+!
+interface FastEthernet0/2
+ description PC2 (Sales)
+ switchport mode access
+ switchport access vlan 25
+!
+! ---------- Trunks: Gi0/1 to SW2, Gi0/2 to R1 ----------
+interface GigabitEthernet0/1
+ description Trunk to SW2
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 15,25,35
+!
+interface GigabitEthernet0/2
+ description Trunk to R1
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk allowed vlan 15,25,35
+!
+! ---------- Management address (SVI) ----------
+interface Vlan15
+ description Management
+ ip address 192.168.10.2 255.255.255.192
+ no shutdown
+!
+ip default-gateway 192.168.10.1
+!
+! ---------- SSH ----------
+ip ssh version 2
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+end

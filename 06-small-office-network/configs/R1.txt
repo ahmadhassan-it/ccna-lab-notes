@@ -1,0 +1,81 @@
+! ==========================================
+! R1: Office router
+! Lab 06: Small Office Network
+! Passwords are removed (<removed>).
+! The RSA key is not shown in the config. It was made with:
+!   crypto key generate rsa   (1024 bits)
+! ==========================================
+!
+hostname R1
+!
+no ip domain-lookup
+ip domain-name lab.local
+!
+service password-encryption
+enable secret <removed>
+banner motd #Authorized access only#
+!
+username admin secret <removed>
+!
+! ---------- DHCP ----------
+! Exclusions first, then the pools
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.10.65 192.168.10.74
+ip dhcp excluded-address 192.168.10.129 192.168.10.138
+!
+ip dhcp pool STAFF
+ network 192.168.10.0 255.255.255.192
+ default-router 192.168.10.1
+ dns-server 192.168.30.10
+!
+ip dhcp pool SALES
+ network 192.168.10.64 255.255.255.192
+ default-router 192.168.10.65
+ dns-server 192.168.30.10
+!
+ip dhcp pool GUESTS
+ network 192.168.10.128 255.255.255.192
+ default-router 192.168.10.129
+ dns-server 192.168.30.10
+!
+! ---------- Router-on-a-Stick ----------
+! Physical port has no IP. Subinterfaces are the gateways.
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.15
+ description Staff gateway
+ encapsulation dot1Q 15
+ ip address 192.168.10.1 255.255.255.192
+!
+interface GigabitEthernet0/0.25
+ description Sales gateway
+ encapsulation dot1Q 25
+ ip address 192.168.10.65 255.255.255.192
+!
+interface GigabitEthernet0/0.35
+ description Guests gateway
+ encapsulation dot1Q 35
+ ip address 192.168.10.129 255.255.255.192
+!
+! ---------- Link to R2 (ISP) ----------
+interface GigabitEthernet0/1
+ description Link to R2
+ ip address 192.168.20.1 255.255.255.252
+ no shutdown
+!
+! ---------- Default route to R2 ----------
+ip route 0.0.0.0 0.0.0.0 192.168.20.2
+!
+! ---------- SSH ----------
+ip ssh version 2
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+end

@@ -1,0 +1,45 @@
+! ==========================================
+! R2: "ISP" router
+! Lab 06: Small Office Network
+! Passwords are removed (<removed>).
+! The RSA key is not shown in the config. It was made with:
+!   crypto key generate rsa   (1024 bits)
+! ==========================================
+!
+hostname R2
+!
+no ip domain-lookup
+ip domain-name lab.local
+!
+service password-encryption
+enable secret <removed>
+banner motd #Authorized access only#
+!
+username admin secret <removed>
+!
+! ---------- Link to R1 ----------
+interface GigabitEthernet0/0
+ description Link to R1
+ ip address 192.168.20.2 255.255.255.252
+ no shutdown
+!
+! ---------- Server network ----------
+interface GigabitEthernet0/1
+ description Server network
+ ip address 192.168.30.1 255.255.255.0
+ no shutdown
+!
+! ---------- Return route to the office (3 VLANs) ----------
+ip route 192.168.10.0 255.255.255.0 192.168.20.1
+!
+! ---------- SSH ----------
+ip ssh version 2
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+end
