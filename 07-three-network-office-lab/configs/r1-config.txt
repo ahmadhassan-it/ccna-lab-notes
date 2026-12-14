@@ -1,0 +1,53 @@
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname R1
+!
+ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+spanning-tree mode pvst
+!
+interface GigabitEthernet0/0
+ description STAFF
+ ip address 192.168.80.1 255.255.255.128
+ ip helper-address 192.168.80.200
+ duplex full
+ speed 100
+ ipv6 address 2001:DB8:80:1::1/64
+!
+interface GigabitEthernet0/1
+ description GUEST
+ ip address 192.168.80.129 255.255.255.192
+ ip helper-address 192.168.80.200
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description SERVERS
+ ip address 192.168.80.193 255.255.255.224
+ duplex auto
+ speed auto
+ ipv6 address 2001:DB8:80:3::/64 eui-64
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+!
+ip flow-export version 9
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end
